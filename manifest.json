@@ -1,0 +1,27 @@
+{
+  "name": "小糖果的成长日记",
+  "short_name": "小糖果",
+  "description": "2026年5月27日出生宝宝的专属离线成长记录、辅食排敏、维生素打卡与纪念日应用",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF7F5",
+  "theme_color": "#FF9A8B",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./images/avatar.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./images/avatar.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
+```[cite: 6]
+
+如果你要直接在 GitHub 网页版里创建，点仓库右上角的 **Add file → Create new file**，文件名输入 **`manifest.json`**，把上面这段粘贴进去保存提交就行啦！

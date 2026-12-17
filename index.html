@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FF9A8B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="小糖果" />
+  <title>小糖果的成长日记</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./images/avatar.jpg" />
+  <style>
+    :root {
+      --bg: #FFF7F5;
+      --card: #FFFFFF;
+      --primary: #FF8E80;
+      --primary-light: #FFE6E2;
+      --secondary: #7AC7B8;
+      --secondary-light: #E4F5F1;
+      --accent: #FFB86C;
+      --text: #3F3331;
+      --muted: #8C7D7A;
+      --border: #F2E4E1;
+      --shadow: 0 6px 20px rgba(255, 142, 128, 0.12);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #FF9A8B 0%, #FFB8A3 100%);
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 18px) 20px 22px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 8px 24px rgba(255, 142, 128, 0.25);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .baby-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: #fff;
+    }
+    .baby-info h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .baby-info p { font-size: 13px; opacity: 0.95; margin-top: 2px; }
+    .backup-btns { display: flex; gap: 6px; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.45);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quote-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFF0ED 0%, #FFF8E7 100%);
+      cursor: pointer;
+    }
+    .quote-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .quote-text { font-size: 14px; font-weight: 600; color: #5C4541; }
+    .quote-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .vit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FFF9F8;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .vit-item.done { background: var(--secondary-light); border-color: #BFE6DD; }
+    .vit-left { display: flex; align-items: center; gap: 10px; }
+    .vit-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vit-item.done .vit-check { background: var(--secondary); border-color: var(--secondary); }
+    .vit-name { font-size: 14px; font-weight: 600; }
+    .vit-desc { font-size: 12px; color: var(--muted); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-secondary { background: var(--secondary); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #FFFDFC;
+      color: var(--text);
+      outline: none;
+    }
+    textarea { resize: vertical; min-height: 76px; }
+    .list-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: #FFF9F8;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: #D45B4D;
+      margin-right: 4px;
+    }
+    .tag-green { background: var(--secondary-light); color: #2D7D6E; }
+    .tag-yellow { background: #FFF2D6; color: #B87914; }
+    .cover-banner {
+      width: 100%;
+      height: 150px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin-bottom: 12px;
+    }
+    .milestone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .milestone-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      background: #FFF9F8;
+      cursor: pointer;
+    }
+    .milestone-card.unlocked {
+      background: linear-gradient(135deg, #FFF3E0 0%, #FFEAE6 100%);
+      border-color: #FFBE98;
+    }
+    .milestone-emoji { font-size: 24px; margin-bottom: 4px; }
+    .milestone-title { font-size: 13px; font-weight: 600; }
+    .milestone-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    canvas { width: 100%; height: 220px; display: block; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(env(safe-area-inset-bottom) + 8px);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .nav-btn span.icon { font-size: 20px; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 24px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    }
+    .modal-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 250;
+    }
+    .del-btn { background: none; border: none; color: #C2A9A5; font-size: 13px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <div class="header-top">
+      <div class="baby-profile">
+        <img src="./images/avatar.jpg" alt="小糖果" class="avatar" onerror="this.style.display='none'" />
+        <div class="baby-info">
+          <h1>小糖果的成长日记</h1>
+          <p id="age-text">2026年5月27日出生</p>
+        </div>
+      </div>
+      <div class="backup-btns">
+        <button class="btn-ghost" onclick="exportData()">备份</button>
+        <button class="btn-ghost" onclick="document.getElementById('import-file').click()">恢复</button>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 首页 -->
+    <section id="page-home" class="page active">
+      <div class="card quote-card" onclick="nextQuote()">
+        <img src="./images/hero-fist.jpg" alt="加油" class="quote-img" onerror="this.style.display='none'" />
+        <div>
+          <div class="quote-text" id="daily-quote">今天的小糖果也是全世界最可爱的小宝贝！</div>
+          <div class="quote-sub">点击抽取今日状态签 · <span onclick="event.stopPropagation(); showCelebration('纪念日彩蛋','小糖果正在健康快乐地长大呀！')">放个彩带 🎉</span></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-days">0</div>
+          <div class="stat-label">出生天数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-vit">0/0</div>
+          <div class="stat-label">今日维生素</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-streak">0天</div>
+          <div class="stat-label">连续打卡</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>今日维生素打卡</span>
+          <button class="btn btn-sm btn-outline" onclick="switchPage('vitamin')">管理</button>
+        </div>
+        <div id="home-vit-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>最新日常记录</span>
+          <button class="btn btn-sm btn-outline" onclick="switchPage('daily')">去记录</button>
+        </div>
+        <div id="home-recent-list"></div>
+      </div>
+    </section>
+
+    <!-- 日常 & 便便 -->
+    <section id="page-daily" class="page">
+      <div class="card">
+        <div class="card-title">新增日常 / 便便记录</div>
+        <div class="form-row">
+          <div>
+            <label>类型</label>
+            <select id="daily-type" onchange="togglePoopFields()">
+              <option value="奶量">喝奶</option>
+              <option value="睡眠">睡眠</option>
+              <option value="便便">便便</option>
+              <option value="体温">体温</option>
+            </select>
+          </div>
+          <div>
+            <label>日期时间</label>
+            <input type="datetime-local" id="daily-time" />
+          </div>
+        </div>
+        <div id="normal-value-wrap" style="margin-bottom:10px;">
+          <label>数值（如 150ml / 2小时 / 36.8℃）</label>
+          <input type="text" id="daily-value" placeholder="请输入数值" />
+        </div>
+        <div id="poop-fields" style="display:none; margin-bottom:10px;">
+          <div class="form-row">
+            <div>
+              <label>颜色</label>
+              <select id="poop-color">
+                <option value="金黄色">金黄色</option>
+                <option value="黄绿色">黄绿色</option>
+                <option value="绿色">绿色</option>
+                <option value="棕色">棕色</option>
+              </select>
+            </div>
+            <div>
+              <label>性状</label>
+              <select id="poop-shape">
+                <option value="软糊状">软糊状</option>
+                <option value="成形软便">成形软便</option>
+                <option value="偏稀/水样">偏稀/水样</option>
+                <option value="偏干硬">偏干硬</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>备注</label>
+          <input type="text" id="daily-note" placeholder="可选备注" />
+        </div>
+        <button class="btn" style="width:100%" onclick="addDaily()">保存记录</button>
+      </div>
+      <div class="card">
+        <div class="card-title">历史记录</div>
+        <div id="daily-list"></div>
+      </div>
+    </section>
+
+    <!-- 维生素 -->
+    <section id="page-vitamin" class="page">
+      <div class="card">
+        <div class="card-title">
+          <span>打卡日期</span>
+          <input type="date" id="vit-date" style="width:auto" onchange="renderVitamins()" />
+        </div>
+        <div id="vit-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">添加自定义补剂</div>
+        <div class="form-row">
+          <input type="text" id="new-vit-name" placeholder="如：维生素D3" />
+          <input type="text" id="new-vit-desc" placeholder="如：每天1粒" />
+        </div>
+        <button class="btn btn-secondary" style="width:100%" onclick="addVitItem()">添加补剂</button>
+      </div>
+    </section>
+
+    <!-- 辅食 -->
+    <section id="page-food" class="page">
+      <div class="card">
+        <div class="card-title">辅食排敏记录</div>
+        <div class="form-row">
+          <div>
+            <label>食材名称</label>
+            <input type="text" id="food-name" placeholder="如：高铁米粉、胡萝卜泥" />
+          </div>
+          <div>
+            <label>排敏状态</label>
+            <select id="food-status">
+              <option value="排敏中">排敏中</option>
+              <option value="安全通过">安全通过</option>
+              <option value="轻微过敏">轻微过敏</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>备注 / 食用反应</label>
+          <input type="text" id="food-note" placeholder="宝宝喜欢吃吗？有没有红疹？" />
+        </div>
+        <button class="btn" style="width:100%" onclick="addFood()">添加辅食记录</button>
+      </div>
+      <div class="card">
+        <div class="card-title">已添加食材</div>
+        <div id="food-list"></div>
+      </div>
+    </section>
+
+    <!-- 日记 & 里程碑 -->
+    <section id="page-diary" class="page">
+      <div class="card">
+        <img src="./images/diary-cover.jpg" alt="日记封面" class="cover-banner" onerror="this.style.display='none'" />
+        <div class="card-title">写一条成长日记</div>
+        <div style="margin-bottom:10px;">
+          <input type="date" id="diary-date" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <textarea id="diary-text" placeholder="今天小糖果有什么好玩的事呀？"></textarea>
+        </div>
+        <button class="btn" style="width:100%" onclick="addDiary()">发布日记</button>
+      </div>
+
+      <div class="card">
+        <img src="./images/milestone-hands.jpg" alt="里程碑" class="cover-banner" style="height:120px" onerror="this.style.display='none'" />
+        <div class="card-title">宝宝的第一次（点击点亮徽章）</div>
+        <div class="milestone-grid" id="milestone-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">日记本</div>
+        <div id="diary-list"></div>
+      </div>
+    </section>
+
+    <!-- 成长曲线 & 疫苗 -->
+    <section id="page-growth" class="page">
+      <div class="card">
+        <div class="card-title">体重成长曲线（kg）</div>
+        <canvas id="growth-canvas" width="600" height="220"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">记录身高体重</div>
+        <div class="form-row">
+          <div>
+            <label>月龄（月）</label>
+            <input type="number" step="0.5" id="g-month" placeholder="如 7" />
+          </div>
+          <div>
+            <label>体重（kg）</label>
+            <input type="number" step="0.1" id="g-weight" placeholder="如 7.8" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>身高（cm，可选）</label>
+          <input type="number" step="0.1" id="g-height" placeholder="如 68.5" />
+        </div>
+        <button class="btn" style="width:100%" onclick="addGrowth()">记录测量</button>
+      </div>
+      <div class="card">
+        <div class="card-title">疫苗接种计划</div>
+        <div id="vaccine-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 纪念日弹窗 -->
+  <div class="modal-backdrop" id="celebration-modal" onclick="this.classList.remove('show')">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <img src="./images/welcome.jpg" alt="小糖果" class="modal-img" onerror="this.style.display='none'" />
+      <h2 id="modal-title" style="margin-bottom:8px; color:var(--primary)">纪念日快乐！</h2>
+      <p id="modal-desc" style="font-size:14px; color:var(--muted); margin-bottom:16px;"></p>
+      <button class="btn" onclick="document.getElementById('celebration-modal').classList.remove('show')">收下祝福</button>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="switchPage('home')"><span class="icon">🏠</span>首页</button>
+    <button class="nav-btn" data-page="daily" onclick="switchPage('daily')"><span class="icon">📝</span>日常</button>
+    <button class="nav-btn" data-page="vitamin" onclick="switchPage('vitamin')"><span class="icon">💊</span>维生素</button>
+    <button class="nav-btn" data-page="food" onclick="switchPage('food')"><span class="icon">🥣</span>辅食</button>
+    <button class="nav-btn" data-page="diary" onclick="switchPage('diary')"><span class="icon">📖</span>日记</button>
+    <button class="nav-btn" data-page="growth" onclick="switchPage('growth')"><span class="icon">📈</span>成长</button>
+  </nav>
+
+  <script>
+    const BIRTH_DATE = new Date('2026-05-27T00:00:00');
+    const QUOTES = [
+      '今天的小糖果也是全世界最可爱的小宝贝！',
+      '慢慢长大没关系，每一天都值得被温柔记录。',
+      '笑眼弯弯，烦恼全跑光～',
+      '吃得香、睡得沉，就是最棒的小冠军！',
+      '每一次挥舞小拳头，都在努力探索大世界呀！'
+    ];
+    let quoteIdx = 0;
+
+    const DEFAULT_STATE = {
+      vitamins: [
+        { id: 'v1', name: '维生素D3', desc: '400IU · 每天1粒' },
+        { id: 'v2', name: '维生素AD', desc: '每天1粒（可与D3交替）' },
+        { id: 'v3', name: 'DHA/藻油', desc: '随餐服用' }
+      ],
+      vitLogs: {},
+      daily: [],
+      foods: [],
+      diaries: [],
+      growth: [
+        { month: 0, weight: 3.2, height: 50 },
+        { month: 3, weight: 5.8, height: 60 },
+        { month: 6, weight: 7.4, height: 66.5 }
+      ],
+      milestones: [
+        { id: 'm1', emoji: '🔄', title: '第一次翻身', date: '' },
+        { id: 'm2', emoji: '😄', title: '第一次笑出声', date: '' },
+        { id: 'm3', emoji: '🥣', title: '第一次吃辅食', date: '' },
+        { id: 'm4', emoji: '🦷', title: '长第一颗牙', date: '' },
+        { id: 'm5', emoji: '🙌', title: '第一次发现小手', date: '' },
+        { id: 'm6', emoji: '🗣️', title: '第一次喊爸妈', date: '' }
+      ],
+      vaccines: [
+        { id: 'vc1', name: '乙肝疫苗（第1-3针）', age: '0/1/6月龄', done: false },
+        { id: 'vc2', name: '脊灰疫苗', age: '2/3/4月龄', done: false },
+        { id: 'vc3', name: '百白破疫苗', age: '3/4/5月龄', done: false },
+        { id: 'vc4', name: '流脑A群（第1针）', age: '6月龄', done: false },
+        { id: 'vc5', name: '流感疫苗', age: '6月龄以上', done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('candy_baby_v2') || 'null') || DEFAULT_STATE;
+    function save() { localStorage.setItem('candy_baby_v2', JSON.stringify(state)); }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+    function init() {
+      const now = new Date();
+      document.getElementById('daily-time').value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      document.getElementById('vit-date').value = todayStr();
+      document.getElementById('diary-date').value = todayStr();
+
+      const days = Math.max(0, Math.floor((now - BIRTH_DATE) / 86400000));
+      const months = Math.floor(days / 30);
+      const remDays = days % 30;
+      document.getElementById('age-text').textContent = `${months}个月${remDays}天 · 出生第 ${days} 天`;
+      document.getElementById('stat-days').textContent = days;
+
+      renderAll();
+
+      if ([100, 180, 200, 210, 365].includes(days)) {
+        setTimeout(() => showCelebration(`出生第 ${days} 天快乐！`, '今天是特别的小里程碑，愿小糖果平安喜乐～'), 600);
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
+    function switchPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+      if (id === 'growth') setTimeout(drawGrowthChart, 50);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextQuote() {
+      quoteIdx = (quoteIdx + 1) % QUOTES.length;
+      document.getElementById('daily-quote').textContent = QUOTES[quoteIdx];
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      const d = new Date();
+      while (true) {
+        const key = d.toISOString().slice(0, 10);
+        if (state.vitLogs[key] && state.vitLogs[key].length > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else break;
+      }
+      return streak;
+    }
+
+    function toggleVit(vitId, date) {
+      const target = date || document.getElementById('vit-date').value || todayStr();
+      if (!state.vitLogs[target]) state.vitLogs[target] = [];
+      const idx = state.vitLogs[target].indexOf(vitId);
+      if (idx >= 0) state.vitLogs[target].splice(idx, 1);
+      else state.vitLogs[target].push(vitId);
+      save();
+      renderVitamins();
+      renderHome();
+    }
+
+    function renderVitamins() {
+      const date = document.getElementById('vit-date').value || todayStr();
+      const checked = state.vitLogs[date] || [];
+      const html = state.vitamins.map(v => {
+        const done = checked.includes(v.id);
+        return `<div class="vit-item ${done ? 'done' : ''}">
+          <div class="vit-left" onclick="toggleVit('${v.id}', '${date}')">
+            <div class="vit-check">${done ? '✓' : ''}</div>
+            <div><div class="vit-name">${v.name}</div><div class="vit-desc">${v.desc || ''}</div></div>
+          </div>
+          <button class="del-btn" onclick="delVit('${v.id}')">删除</button>
+        </div>`;
+      }).join('') || '<p style="font-size:13px;color:var(--muted)">还没有补剂，请在下方添加</p>';
+      document.getElementById('vit-list').innerHTML = html;
+    }
+
+    function addVitItem() {
+      const name = document.getElementById('new-vit-name').value.trim();
+      if (!name) return;
+      state.vitamins.push({ id: 'v' + Date.now(), name, desc: document.getElementById('new-vit-desc').value.trim() });
+      document.getElementById('new-vit-name').value = '';
+      document.getElementById('new-vit-desc').value = '';
+      save(); renderVitamins(); renderHome();
+    }
+
+    function delVit(id) {
+      state.vitamins = state.vitamins.filter(v => v.id !== id);
+      save(); renderVitamins(); renderHome();
+    }
+
+    function renderHome() {
+      const today = todayStr();
+      const checked = state.vitLogs[today] || [];
+      document.getElementById('stat-vit').textContent = `${checked.length}/${state.vitamins.length}`;
+      document.getElementById('stat-streak').textContent = calcStreak() + '天';
+      document.getElementById('home-vit-list').innerHTML = state.vitamins.map(v => {
+        const done = checked.includes(v.id);
+        return `<div class="vit-item ${done ? 'done' : ''}" onclick="toggleVit('${v.id}', '${today}')">
+          <div class="vit-left">
+            <div class="vit-check">${done ? '✓' : ''}</div>
+            <div><div class="vit-name">${v.name}</div></div>
+          </div>
+        </div>`;
+      }).join('');
+      const recent = state.daily.slice(0, 3);
+      document.getElementById('home-recent-list').innerHTML = recent.map(d =>
+        `<div class="list-item"><div><span class="tag">${d.type}</span><strong>${d.value}</strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">${d.time.replace('T',' ')} ${d.note || ''}</div></div></div>`
+      ).join('') || '<p style="font-size:13px;color:var(--muted)">暂无记录，去“日常”记一笔吧～</p>';
+    }
+
+    function togglePoopFields() {
+      const isPoop = document.getElementById('daily-type').value === '便便';
+      document.getElementById('poop-fields').style.display = isPoop ? 'block' : 'none';
+      document.getElementById('normal-value-wrap').style.display = isPoop ? 'none' : 'block';
+    }
+
+    function addDaily() {
+      const type = document.getElementById('daily-type').value;
+      const time = document.getElementById('daily-time').value;
+      const value = type === '便便'
+        ? `${document.getElementById('poop-color').value} · ${document.getElementById('poop-shape').value}`
+        : document.getElementById('daily-value').value.trim();
+      if (!value) return;
+      state.daily.unshift({ id: Date.now(), type, time, value, note: document.getElementById('daily-note').value.trim() });
+      document.getElementById('daily-value').value = '';
+      document.getElementById('daily-note').value = '';
+      save(); renderDaily(); renderHome();
+    }
+
+    function renderDaily() {
+      document.getElementById('daily-list').innerHTML = state.daily.map(d =>
+        `<div class="list-item"><div><span class="tag">${d.type}</span><strong>${d.value}</strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">${d.time.replace('T',' ')} ${d.note || ''}</div></div><button class="del-btn" onclick="delItem('daily', ${d.id})">删除</button></div>`
+      ).join('') || '<p style="font-size:13px;color:var(--muted)">暂无记录</p>';
+    }
+
+    function addFood() {
+      const name = document.getElementById('food-name').value.trim();
+      if (!name) return;
+      state.foods.unshift({ id: Date.now(), name, status: document.getElementById('food-status').value, note: document.getElementById('food-note').value.trim(), date: todayStr() });
+      document.getElementById('food-name').value = '';
+      document.getElementById('food-note').value = '';
+      save(); renderFoods();
+    }
+
+    function renderFoods() {
+      document.getElementById('food-list').innerHTML = state.foods.map(f => {
+        const cls = f.status === '安全通过' ? 'tag-green' : (f.status === '排敏中' ? 'tag-yellow' : '');
+        return `<div class="list-item"><div><span class="tag ${cls}">${f.status}</span><strong>${f.name}</strong><div style="font-size:12px;color:var(--muted);margin-top:2px;">${f.date} ${f.note || ''}</div></div><button class="del-btn" onclick="delItem('foods', ${f.id})">删除</button></div>`;
+      }).join('') || '<p style="font-size:13px;color:var(--muted)">还没有辅食记录</p>';
+    }
+
+    function addDiary() {
+      const text = document.getElementById('diary-text').value.trim();
+      if (!text) return;
+      state.diaries.unshift({ id: Date.now(), date: document.getElementById('diary-date').value || todayStr(), text });
+      document.getElementById('diary-text').value = '';
+      save(); renderDiaries();
+    }
+
+    function renderDiaries() {
+      document.getElementById('diary-list').innerHTML = state.diaries.map(d =>
+        `<div class="list-item"><div><div style="font-size:12px;color:var(--primary);font-weight:700;">${d.date}</div><div style="font-size:14px;margin-top:4px;white-space:pre-wrap;">${d.text}</div></div><button class="del-btn" onclick="delItem('diaries', ${d.id})">删除</button></div>`
+      ).join('') || '<p style="font-size:13px;color:var(--muted)">还没写日记哦～</p>';
+
+      document.getElementById('milestone-grid').innerHTML = state.milestones.map(m =>
+        `<div class="milestone-card ${m.date ? 'unlocked' : ''}" onclick="toggleMilestone('${m.id}')">
+          <div class="milestone-emoji">${m.emoji}</div>
+          <div class="milestone-title">${m.title}</div>
+          <div class="milestone-date">${m.date || '点击点亮'}</div>
+        </div>`
+      ).join('');
+    }
+
+    function toggleMilestone(id) {
+      const m = state.milestones.find(x => x.id === id);
+      if (!m) return;
+      if (!m.date) {
+        m.date = todayStr();
+        fireConfetti();
+      } else {
+        m.date = '';
+      }
+      save(); renderDiaries();
+    }
+
+    function addGrowth() {
+      const month = parseFloat(document.getElementById('g-month').value);
+      const weight = parseFloat(document.getElementById('g-weight').value);
+      const height = parseFloat(document.getElementById('g-height').value) || null;
+      if (isNaN(month) || isNaN(weight)) return;
+      state.growth.push({ month, weight, height });
+      state.growth.sort((a, b) => a.month - b.month);
+      document.getElementById('g-month').value = '';
+      document.getElementById('g-weight').value = '';
+      document.getElementById('g-height').value = '';
+      save(); drawGrowthChart();
+    }
+
+    function drawGrowthChart() {
+      const canvas = document.getElementById('growth-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const pad = 36;
+      const maxM = Math.max(12, ...state.growth.map(g => g.month));
+      const maxW = Math.max(12, ...state.growth.map(g => g.weight + 1));
+
+      ctx.strokeStyle = '#F2E4E1';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (H - pad * 2) * i / 4;
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+        ctx.fillStyle = '#8C7D7A'; ctx.font = '12px sans-serif';
+        ctx.fillText((maxW - maxW * i / 4).toFixed(1), 4, y + 4);
+      }
+
+      if (state.growth.length > 0) {
+        ctx.strokeStyle = '#FF8E80';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        state.growth.forEach((g, idx) => {
+          const x = pad + (g.month / maxM) * (W - pad * 2);
+          const y = H - pad - (g.weight / maxW) * (H - pad * 2);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        state.growth.forEach(g => {
+          const x = pad + (g.month / maxM) * (W - pad * 2);
+          const y = H - pad - (g.weight / maxW) * (H - pad * 2);
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FF8E80'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = '#3F3331'; ctx.font = '11px sans-serif';
+          ctx.fillText(`${g.month}m`, x - 8, H - 14);
+        });
+      }
+    }
+
+    function renderVaccines() {
+      document.getElementById('vaccine-list').innerHTML = state.vaccines.map(v =>
+        `<div class="vit-item ${v.done ? 'done' : ''}" onclick="toggleVaccine('${v.id}')">
+          <div class="vit-left">
+            <div class="vit-check">${v.done ? '✓' : ''}</div>
+            <div><div class="vit-name">${v.name}</div><div class="vit-desc">建议时间：${v.age}</div></div>
+          </div>
+        </div>`
+      ).join('');
+    }
+
+    function toggleVaccine(id) {
+      const v = state.vaccines.find(x => x.id === id);
+      if (v) { v.done = !v.done; save(); renderVaccines(); }
+    }
+
+    function delItem(key, id) {
+      state[key] = state[key].filter(x => x.id !== id);
+      save(); renderAll();
+    }
+
+    function renderAll() {
+      renderHome(); renderVitamins(); renderDaily(); renderFoods(); renderDiaries(); renderVaccines();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `candy-baby-backup-${todayStr()}.json`;
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          state = JSON.parse(ev.target.result);
+          save(); renderAll();
+          alert('数据恢复成功！');
+        } catch { alert('文件格式不正确'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function showCelebration(title, desc) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('celebration-modal').classList.add('show');
+      fireConfetti();
+    }
+
+    function fireConfetti() {
+      const c = document.getElementById('confetti-canvas');
+      const ctx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const pieces = Array.from({ length: 60 }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 5,
+        c: ['#FF8E80', '#FFD166', '#7AC7B8', '#FF9F1C', '#E07A5F'][Math.floor(Math.random() * 5)],
+        vy: 3 + Math.random() * 4,
+        vx: -2 + Math.random() * 4
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        });
+        if (++frame < 110) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      }
+      tick();
+    }
+
+    init();
+  </script>
+</body>
+</html>
