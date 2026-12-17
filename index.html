@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#FF9A8B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="小糖果" />
-  <title>小糖果的成长日记</title>
+  <meta name="apple-mobile-web-app-title" content="周靖浠" />
+  <title>周靖浠的成长日记</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./images/avatar.jpg" />
   <style>
@@ -301,9 +301,9 @@
   <header>
     <div class="header-top">
       <div class="baby-profile">
-        <img src="./images/avatar.jpg" alt="小糖果" class="avatar" onerror="this.style.display='none'" />
+        <img src="./images/avatar.jpg" alt="周靖浠" class="avatar" onerror="this.style.display='none'" />
         <div class="baby-info">
-          <h1>小糖果的成长日记</h1>
+          <h1>周靖浠的成长日记</h1>
           <p id="age-text">2026年5月27日出生</p>
         </div>
       </div>
@@ -321,8 +321,8 @@
       <div class="card quote-card" onclick="nextQuote()">
         <img src="./images/hero-fist.jpg" alt="加油" class="quote-img" onerror="this.style.display='none'" />
         <div>
-          <div class="quote-text" id="daily-quote">今天的小糖果也是全世界最可爱的小宝贝！</div>
-          <div class="quote-sub">点击抽取今日状态签 · <span onclick="event.stopPropagation(); showCelebration('纪念日彩蛋','小糖果正在健康快乐地长大呀！')">放个彩带 🎉</span></div>
+          <div class="quote-text" id="daily-quote">今天的周靖浠也是全世界最可爱的小宝贝！</div>
+          <div class="quote-sub">点击抽取今日状态签 · <span onclick="event.stopPropagation(); showCelebration('纪念日彩蛋','周靖浠正在健康快乐地长大呀！')">放个彩带 🎉</span></div>
         </div>
       </div>
 
@@ -473,7 +473,7 @@
           <input type="date" id="diary-date" />
         </div>
         <div style="margin-bottom:10px;">
-          <textarea id="diary-text" placeholder="今天小糖果有什么好玩的事呀？"></textarea>
+          <textarea id="diary-text" placeholder="今天周靖浠有什么好玩的事呀？"></textarea>
         </div>
         <button class="btn" style="width:100%" onclick="addDiary()">发布日记</button>
       </div>
@@ -524,7 +524,7 @@
   <!-- 纪念日弹窗 -->
   <div class="modal-backdrop" id="celebration-modal" onclick="this.classList.remove('show')">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <img src="./images/welcome.jpg" alt="小糖果" class="modal-img" onerror="this.style.display='none'" />
+      <img src="./images/welcome.jpg" alt="周靖浠" class="modal-img" onerror="this.style.display='none'" />
       <h2 id="modal-title" style="margin-bottom:8px; color:var(--primary)">纪念日快乐！</h2>
       <p id="modal-desc" style="font-size:14px; color:var(--muted); margin-bottom:16px;"></p>
       <button class="btn" onclick="document.getElementById('celebration-modal').classList.remove('show')">收下祝福</button>
@@ -544,7 +544,7 @@
   <script>
     const BIRTH_DATE = new Date('2026-05-27T00:00:00');
     const QUOTES = [
-      '今天的小糖果也是全世界最可爱的小宝贝！',
+      '今天的周靖浠也是全世界最可爱的小宝贝！',
       '慢慢长大没关系，每一天都值得被温柔记录。',
       '笑眼弯弯，烦恼全跑光～',
       '吃得香、睡得沉，就是最棒的小冠军！',
@@ -603,7 +603,7 @@
       renderAll();
 
       if ([100, 180, 200, 210, 365].includes(days)) {
-        setTimeout(() => showCelebration(`出生第 ${days} 天快乐！`, '今天是特别的小里程碑，愿小糖果平安喜乐～'), 600);
+        setTimeout(() => showCelebration(`出生第 ${days} 天快乐！`, '今天是特别的小里程碑，愿周靖浠平安喜乐～'), 600);
       }
 
       if ('serviceWorker' in navigator) {
